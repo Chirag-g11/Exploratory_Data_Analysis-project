@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Exploratory Data Analysis</h1>
+  <p>Upload any CSV file and get a full EDA report: questions, structure, trends, hypothesis tests and data issues.</p>
+  <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv" required>
+    <button type="submit">Analyze</button>
+  </form>
+  <p class="muted">No file handy? <a href="{{ url_for('report', source='data', filename='sample.csv') }}">Try the sample placement dataset</a></p>
+</section>
+{% endblock %}

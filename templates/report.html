@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>EDA Report: {{ filename }}</h1>
+<nav class="tabs">
+  <a href="#q">1. Questions</a><a href="#s">2. Structure</a><a href="#t">3. Trends &amp; Anomalies</a>
+  <a href="#h">4. Hypothesis Tests</a><a href="#i">5. Data Issues</a>
+</nav>
+
+<section class="card" id="q">
+  <h2>1. Questions to Ask Before Analysis</h2>
+  <ol>{% for q in questions %}<li>{{ q }}</li>{% endfor %}</ol>
+</section>
+
+<section class="card" id="s">
+  <h2>2. Data Structure</h2>
+  <div class="stats">
+    <div><b>{{ structure.rows }}</b>Rows</div><div><b>{{ structure.cols }}</b>Columns</div>
+    <div><b>{{ structure.numeric }}</b>Numeric</div><div><b>{{ structure.categorical }}</b>Categorical</div>
+  </div>
+  <table class="tbl">
+    <tr><th>Column</th><th>Type</th><th>Non-null</th><th>Missing</th><th>Unique</th><th>Example</th></tr>
+    {% for r in structure.table %}
+    <tr><td>{{ r.column }}</td><td>{{ r.dtype }}</td><td>{{ r.non_null }}</td><td>{{ r.missing }}</td><td>{{ r.unique }}</td><td>{{ r.example }}</td></tr>
+    {% endfor %}
+  </table>
+  <h3>First 5 rows</h3><div class="scroll">{{ structure.head|safe }}</div>
+  <h3>Summary statistics</h3><div class="scroll">{{ structure.describe|safe }}</div>
+</section>
+
+<section class="card" id="t">
+  <h2>3. Trends, Patterns and Anomalies</h2>
+  <h3>Distributions</h3>
+  <div class="grid">{% for c in dist_charts %}<img src="data:image/png;base64,{{ c.img }}" alt="{{ c.title }}">{% endfor %}</div>
+  {% if cat_charts %}<h3>Categories</h3>
+  <div class="grid">{% for c in cat_charts %}<img src="data:image/png;base64,{{ c.img }}" alt="{{ c.title }}">{% endfor %}</div>{% endif %}
+  {% if corr_chart %}<h3>Correlations</h3><img src="data:image/png;base64,{{ corr_chart }}" alt="correlation">{% endif %}
+  {% if time_chart %}<h3>Trend over time</h3><img src="data:image/png;base64,{{ time_chart }}" alt="trend">{% endif %}
+  <h3>Anomalies (outliers by IQR rule)</h3>
+  {% if box_chart %}<img src="data:image/png;base64,{{ box_chart }}" alt="boxplot">{% endif %}
+  {% if outliers %}
+  <table class="tbl"><tr><th>Column</th><th>Outliers</th><th>Normal range</th></tr>
+    {% for o in outliers %}<tr><td>{{ o.column }}</td><td>{{ o.count }}</td><td>{{ o.low }} to {{ o.high }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>No outliers found.</p>{% endif %}
+</section>
+
+<section class="card" id="h">
+  <h2>4. Hypothesis Tests</h2>
+  <p class="muted">If p-value &lt; 0.05 we reject H0 (the "nothing special" assumption).</p>
+  <table class="tbl"><tr><th>Test</th><th>Hypothesis</th><th>p-value</th><th>Verdict</th></tr>
+    {% for t in tests %}<tr><td>{{ t.test }}</td><td>{{ t.hypothesis }}</td><td>{{ t.p }}</td><td>{{ t.verdict }}</td></tr>{% endfor %}
+  </table>
+</section>
+
+<section class="card" id="i">
+  <h2>5. Potential Data Issues</h2>
+  {% if issues %}
+  <table class="tbl"><tr><th>Issue</th><th>Column</th><th>Detail</th><th>Severity</th><th>Suggested fix</th></tr>
+    {% for i in issues %}<tr><td>{{ i.type }}</td><td>{{ i.column }}</td><td>{{ i.detail }}</td>
+    <td><span class="sev {{ i.severity|lower }}">{{ i.severity }}</span></td><td>{{ i.fix }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>No major issues found.</p>{% endif %}
+</section>
+{% endblock %}
